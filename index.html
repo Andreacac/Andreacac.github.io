@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Тест по дискриминанту</title>
+<style>
+  body { font-family: Arial, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+  h1 { font-size: 1.4rem; }
+  .q { margin-bottom: 1.4rem; }
+  .q h3 { margin: 0 0 .4rem; font-size: 1.05rem; }
+  label { display: block; margin: .2rem 0; cursor: pointer; }
+  button { padding: .5rem 1.2rem; font-size: 1rem; cursor: pointer; }
+  #result { margin-top: 1.5rem; font-weight: bold; }
+  .correct { color: #0a7d32; }
+  .wrong { color: #b02a2a; }
+  .google-form-wrap { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid #ddd; }
+</style>
+</head>
+<body>
+<h1>Тест: дискриминант квадратного уравнения</h1>
+<p>Выберите один ответ в каждом вопросе, затем нажмите «Проверить».</p>
+
+<form id="quiz">
+  <div class="q">
+    <h3>1. От чего зависит число корней квадратного уравнения?</h3>
+    <label><input type="radio" name="q1" value="a"> от коэффициента a</label>
+    <label><input type="radio" name="q1" value="b"> от дискриминанта D</label>
+    <label><input type="radio" name="q1" value="c"> от свободного члена c</label>
+  </div>
+
+  <div class="q">
+    <h3>2. Что означает D &lt; 0?</h3>
+    <label><input type="radio" name="q2" value="a"> два различных корня</label>
+    <label><input type="radio" name="q2" value="b"> один корень</label>
+    <label><input type="radio" name="q2" value="c"> действительных корней нет</label>
+  </div>
+
+  <div class="q">
+    <h3>3. По какой формуле находятся корни при D &gt; 0?</h3>
+    <label><input type="radio" name="q3" value="a"> x = −b / 2a</label>
+    <label><input type="radio" name="q3" value="b"> x = (−b ± √D) / 2a</label>
+    <label><input type="radio" name="q3" value="c"> x = (b ± √D) / 2a</label>
+  </div>
+
+  <div class="q">
+    <h3>4. Чему равен дискриминант уравнения 2x² − 4x + 2 = 0?</h3>
+    <label><input type="radio" name="q4" value="a"> 0</label>
+    <label><input type="radio" name="q4" value="b"> 16</label>
+    <label><input type="radio" name="q4" value="c"> −8</label>
+  </div>
+
+  <div class="q">
+    <h3>5. Чему равен дискриминант уравнения x² − 3x + 5 = 0?</h3>
+    <label><input type="radio" name="q5" value="a"> −11</label>
+    <label><input type="radio" name="q5" value="b"> 29</label>
+    <label><input type="radio" name="q5" value="c"> 9</label>
+  </div>
+
+  <button type="button" onclick="check()">Проверить</button>
+</form>
+
+<div id="result"></div>
+
+<div class="google-form-wrap">
+  <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSe6dbc0A0eVHvmbj5mflpdBsglcCfzTfyFI445IyQDQhpZVBg/viewform?embedded=true" width="100%" height="550" frameborder="0" marginheight="0" marginwidth="0">Загрузка…</iframe>
+</div>
+
+<script>
+const answers = { q1: "b", q2: "c", q3: "b", q4: "a", q5: "a" };
+
+function check() {
+  let score = 0, total = 5;
+  const form = document.getElementById("quiz");
+  for (let q in answers) {
+    const picked = form.elements[q].value;
+    if (picked === answers[q]) score++;
+  }
+  const pct = Math.round((score / total) * 100);
+  const el = document.getElementById("result");
+  el.className = pct >= 60 ? "correct" : "wrong";
+  el.textContent = "Результат: " + score + " из " + total + " (" + pct + "%). " +
+    (pct >= 80 ? "Отлично!" : pct >= 60 ? "Хорошо, но можно лучше." : "Стоит повторить тему.");
+}
+</script>
+</body>
+</html>
