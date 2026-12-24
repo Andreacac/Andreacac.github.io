@@ -1,0 +1,40 @@
+name: Append Message
+
+on:
+  repository_dispatch:
+    types: [new_message]
+
+permissions:
+  contents: write
+
+jobs:
+  save-message:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Append to messages.txt
+        env:
+          SENDER: ${{ github.event.client_payload.sender }}
+          TEXT: ${{ github.event.client_payload.text }}
+        run: |
+          python3 -c '
+          import os
+          from datetime import datetime
+
+          sender = (os.environ.get("SENDER") or "Гость").strip()[:30]
+          text = (os.environ.get("TEXT") or "").strip()[:500]
+          if text:
+              stamp = datetime.utcnow().strftime("%H:%M")
+              with open("messages.txt", "a", encoding="utf-8") as f:
+                  f.write(f"[{stamp}] {sender}: {text}\n")
+          '
+
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add messages.txt
+          git commit -m "Add message" || exit 0
+          git push

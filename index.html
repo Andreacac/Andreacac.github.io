@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Чат на GitHub</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 600px; margin: 24px auto; padding: 0 16px; }
+    pre { white-space: pre-wrap; padding: 12px; border: 1px solid #ccc; border-radius: 8px; min-height: 200px; background: #fafafa; }
+    form { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    input, button { padding: 8px; font-size: 15px; }
+  </style>
+</head>
+<body>
+  <h2>Сообщения из репозитория</h2>
+  <pre id="board">Загрузка...</pre>
+
+  <form id="send-form">
+    <input id="owner" type="text" placeholder="Владелец (например: username)" required />
+    <input id="repo" type="text" placeholder="Репозиторий (например: my-chat)" required />
+    <input id="token" type="password" placeholder="GitHub Token (не сохраняется в коде)" required />
+    <input id="sender" type="text" placeholder="Ваше имя" value="Гость" required />
+    <input id="text" type="text" placeholder="Текст сообщения..." required />
+    <button type="submit">Отправить через GitHub Actions</button>
+  </form>
+
+  <script>
+    async function loadMessages() {
+      const owner = document.getElementById('owner').value.trim();
+      const repo = document.getElementById('repo').value.trim();
+      if (!owner || !repo) return;
+
+      const url = `https://raw.githubusercontent.com/${owner}/${repo}/main/messages.txt?t=${Date.now()}`;
+      const res = await fetch(url);
+      document.getElementById('board').textContent = res.ok
+        ? (await res.text()) || 'Пока сообщений нет'
+        : 'Не удалось прочитать messages.txt';
+    }
+
+    document.getElementById('send-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const owner = document.getElementById('owner').value.trim();
+      const repo = document.getElementById('repo').value.trim();
+      const token = document.getElementById('token').value.trim();
+      const sender = document.getElementById('sender').value.trim();
+      const text = document.getElementById('text').value.trim();
+
+      const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/dispatches`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          event_type: 'new_message',
+          client_payload: { sender, text }
+        })
+      });
+
+      if (res.ok || res.status === 204) {
+        document.getElementById('text').value = '';
+        setTimeout(loadMessages, 4000);
+      } else {
+        alert('Ошибка отправки: проверьте логин, репозиторий и токен.');
+      }
+    });
+
+    setInterval(loadMessages, 5000);
+  </script>
+</body>
+</html>
